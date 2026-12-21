@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חידון כיתה חי — אזרחות לבגרות</title>
+<style>
+:root{--blue:#1d4ed8;--blue2:#2563eb;--bg:#f4f7ff;--card:#fff;--text:#14213d;--muted:#5b6b8c;--green:#16a34a;--red:#dc2626;--amber:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{text-align:center;padding:28px 8px 8px}
+h1{font-size:2.1rem;margin:.2em 0}.sub{color:var(--muted);font-size:1.05rem;line-height:1.6}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 4px 24px rgba(20,33,61,.08)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:1.15rem;font-weight:700;cursor:pointer;margin-top:12px}
+.btn:active{background:var(--blue2)}.btn.secondary{background:#e8eefc;color:var(--blue)}.btn.green{background:var(--green)}
+input,select{width:100%;padding:15px;border:2px solid #d5def5;border-radius:14px;font-size:1.15rem;margin-top:10px;background:#fff}
+.code{font-size:3.2rem;font-weight:800;letter-spacing:.25em;text-align:center;color:var(--blue);direction:ltr}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.choice{padding:22px 12px;border:0;border-radius:16px;font-size:1.15rem;font-weight:700;color:#fff;cursor:pointer;min-height:88px}
+.c0{background:#e11d48}.c1{background:#2563eb}.c2{background:#d97706}.c3{background:#16a34a}
+.choice:disabled{opacity:.55}.choice.picked{outline:5px solid #14213d}
+.choice.right{outline:6px solid var(--green)}.choice.wrong{outline:6px solid var(--red)}
+.qtext{font-size:1.5rem;font-weight:800;line-height:1.45;text-align:center}
+.timerbar{height:14px;background:#e8eefc;border-radius:99px;overflow:hidden;margin:14px 0}
+.timerfill{height:100%;background:var(--amber);transition:width .25s linear}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;border-bottom:1px solid #e8eefc;text-align:right}
+.muted{color:var(--muted)}.center{text-align:center}.big{font-size:1.4rem;font-weight:800}
+.players{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#e8eefc;border-radius:99px;padding:7px 14px;font-weight:600}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.price .card{margin:0;text-align:center}.price .amount{font-size:1.7rem;font-weight:800;color:var(--blue)}
+.hidden{display:none}.err{color:var(--red);font-weight:700;text-align:center;min-height:1.4em}
+ul.features{line-height:2;font-size:1.05rem}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.code{font-size:2.6rem}h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🏆 חידון כיתה חי</h1>
+  <p class="sub">חידוני אזרחות לבגרות שכל הכיתה משחקת יחד מהטלפונים.<br>המורה פותח חדר, התלמידים נכנסים עם קוד, ועונים בזמן אמת.</p>
+</header>
+
+<section id="landing">
+  <div class="card">
+    <h2>איך זה עובד?</h2>
+    <ul class="features">
+      <li>👩‍🏫 המורה בוחר חידון מוכן ומקבל קוד חדר בן 6 ספרות</li>
+      <li>📱 כל תלמיד מצטרף מהטלפון שלו — בלי התקנה ובלי הרשמה</li>
+      <li>⏱️ שאלה עם טיימר, ניקוד על נכונות ומהירות</li>
+      <li>📊 לוח תוצאות חי, ובסוף סיכום למורה: מי טעה במה</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>👩‍🏫 אני מורה — פתיחת חדר</h2>
+    <select id="quizSelect"></select>
+    <button class="btn" onclick="createRoom()">פתח חדר חידון</button>
+  </div>
+  <div class="card">
+    <h2>🎒 אני תלמיד/ה — הצטרפות</h2>
+    <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="קוד חדר (6 ספרות)">
+    <input id="joinName" placeholder="השם שלך">
+    <input id="joinTeam" placeholder="קבוצה (לא חובה)">
+    <button class="btn green" onclick="joinRoom()">הצטרף לחידון</button>
+    <p class="err" id="joinErr"></p>
+  </div>
+  <h2 class="center">מחירים</h2>
+  <div class="price">
+    <div class="card"><h3>חינם</h3><div class="amount">₪0</div><p class="muted">כיתה אחת, חידונים מוכנים, עד 40 תלמידים</p></div>
+    <div class="card"><h3>מורה</h3><div class="amount">חינם</div><p class="muted">חידונים מוכנים לכיתה, בלי כרטיס אשראי</p></div>
+    <div class="card"><h3>בית ספר</h3><div class="amount">₪1,490/שנה</div><p class="muted">כל צוות האזרחות, ליווי והטמעה</p></div>
+  </div>
+  <p class="center muted">נבנה על ידי מורה לאזרחות, בשביל שיעורי אזרחות אמיתיים.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div class="card" id="gameCard"></div>
+</section>
+</div>
+
+<script>
+let role=null, code=null, hostToken=null, playerId=null, state=null, pollTimer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error||'שגיאה'); return d;
+}
+async function loadQuizzes(){
+  const d=await api('/api/quizzes');
+  $('quizSelect').innerHTML=d.quizzes.map(q=>`<option value="${q.id}">${esc(q.title)} — ${q.count} שאלות (${esc(q.subtitle)})</option>`).join('');
+}
+async function createRoom(){
+  const d=await api('/api/rooms',{quiz_id:$('quizSelect').value});
+  role='host'; code=d.code; hostToken=d.host_token; enterGame(); refresh();
+}
+async function joinRoom(){
+  $('joinErr').textContent='';
+  try{
+    code=$('joinCode').value.trim();
+    const d=await api(`/api/rooms/${code}/join`,{name:$('joinName').value,team:$('joinTeam').value});
+    role='player'; playerId=d.player_id; state=d.state; enterGame(); render();
+  }catch(e){ $('joinErr').textContent=e.message; }
+}
+function enterGame(){
+  $('landing').classList.add('hidden'); $('game').classList.remove('hidden');
+  clearInterval(pollTimer); pollTimer=setInterval(refresh,1000);
+  window.scrollTo(0,0);
+}
+async function refresh(){
+  try{
+    const q=role==='host'?`host_token=${hostToken}`:`player_id=${playerId}`;
+    state=await api(`/api/rooms/${code}/state?${q}`); render();
+  }catch(e){ /* חדר פג — משאירים מסך אחרון */ }
+}
+async function hostAction(action){
+  const d=await api(`/api/rooms/${code}/${action}`,{host_token:hostToken});
+  state=d.state; render();
+}
+async function answer(i){
+  try{ const d=await api(`/api/rooms/${code}/answer`,{player_id:playerId,choice:i}); state=d.state; render(); }
+  catch(e){ refresh(); }
+}
+function leaderboardHtml(){
+  if(!state.leaderboard.length) return '<p class="muted center">עדיין אין שחקנים</p>';
+  const medals=['🥇','🥈','🥉'];
+  return '<h3>🏆 לוח תוצאות</h3><table>'+state.leaderboard.map((p,i)=>
+    `<tr><td>${medals[i]||(i+1)+'.'} ${esc(p.name)}${p.team?' · '+esc(p.team):''}</td><td><b>${p.score}</b></td><td class="muted">${p.correct} נכונות</td></tr>`).join('')+'</table>';
+}
+function render(){
+  if(!state) return;
+  const el=$('gameCard'); let h='';
+  if(state.phase==='lobby'){
+    h=`<p class="center muted">${esc(state.quiz_title)} · ${state.total_questions} שאלות</p>`;
+    if(role==='host'){
+      h+=`<p class="center big">קוד החדר — כתבו על הלוח:</p><div class="code">${state.code}</div>
+          <p class="center muted">התלמידים נכנסים לאתר הזה ומזינים את הקוד</p>`;
+    } else {
+      h+=`<p class="center big">הצטרפת בהצלחה, ${esc(state.me.name)}! 🎉</p><p class="center muted">מחכים שהמורה יתחיל…</p>`;
+    }
+    h+=`<h3>בחדר (${state.players.length}):</h3><div class="players">`+
+       state.players.map(p=>`<span class="chip">${esc(p.name)}${p.team?' · '+esc(p.team):''}</span>`).join('')+'</div>';
+    if(role==='host') h+=`<button class="btn green" onclick="hostAction('start')" ${state.players.length?'':'disabled'}>▶ התחל את החידון</button>`;
+  }
+  else if(state.phase==='question'||state.phase==='reveal'){
+    const left=Math.max(0,state.question_ends-state.server_now);
+    const pct=state.phase==='question'?Math.min(100,left/state.seconds*100):0;
+    h=`<p class="center muted">שאלה ${state.question_index+1} מתוך ${state.total_questions} · ענו ${state.answered_count}/${state.players.length}</p>
+       <div class="qtext">${esc(state.question.q)}</div>
+       <div class="timerbar"><div class="timerfill" style="width:${pct}%"></div></div>`;
+    h+='<div class="choices">'+state.question.choices.map((c,i)=>{
+      let cls='choice c'+i, dis='';
+      if(role==='player'){
+        if(state.my_answer!==null&&state.my_answer!==undefined){ dis='disabled'; if(state.my_answer===i)cls+=' picked'; }
+        if(state.phase==='reveal'){ dis='disabled'; if(i===state.correct)cls+=' right'; else if(state.my_answer===i)cls+=' wrong'; }
+        return `<button class="${cls}" ${dis} onclick="answer(${i})">${esc(c)}</button>`;
+      }
+      const count=state.phase==='reveal'&&state.choice_counts?` (${state.choice_counts[i]})`:'';
+      if(state.phase==='reveal'&&i===state.correct)cls+=' right';
+      return `<button class="${cls}" disabled>${esc(c)}${count}</button>`;
+    }).join('')+'</div>';
+    if(state.phase==='reveal'){
+      h+=`<p class="center big">התשובה הנכונה: ${esc(state.question.choices[state.correct])}</p>
+          <p class="center muted">${esc(state.explain||'')}</p>`;
+      if(role==='player'&&state.my_points!==undefined)
+        h+=`<p class="center big">${state.my_points>0?'✅ +'+state.my_points+' נקודות':'❌ הפעם לא'}</p>`;
+      if(role==='host'){
+        const last=state.question_index+1>=state.total_questions;
+        h+=`<button class="btn" onclick="hostAction('next')">${last?'🏁 סיום ותוצאות':'שאלה הבאה ◀'}</button>`;
+      }
+    } else if(role==='host'){
+      h+=`<button class="btn secondary" onclick="hostAction('reveal')">סגור שאלה והצג תשובה</button>`;
+    } else if(state.my_answer!==null&&state.my_answer!==undefined){
+      h+='<p class="center big">התשובה נקלטה ✓ מחכים לשאר הכיתה…</p>';
+    }
+    h+=leaderboardHtml();
+  }
+  else if(state.phase==='finished'){
+    h='<h2 class="center">🏁 החידון הסתיים!</h2>';
+    if(state.winner) h+=`<p class="center big">המנצח/ת: ${esc(state.winner.name)} עם ${state.winner.score} נקודות 🎉</p>`;
+    h+=leaderboardHtml();
+    if(role==='host'&&state.summary){
+      h+='<h3>📋 סיכום למורה — איפה טעו?</h3><table><tr><th>שאלה</th><th>נכונות</th><th>טעו</th></tr>'+
+        state.summary.per_question.map(q=>`<tr><td>${q.index}. ${esc(q.q)}<br><span class="muted">תשובה: ${esc(q.correct_answer)}</span></td><td>${q.right}/${q.answered}</td><td>${q.wrong_names.map(esc).join(', ')||'—'}</td></tr>`).join('')+'</table>';
+    }
+    h+='<button class="btn secondary" onclick="location.reload()">חזרה להתחלה</button>';
+  }
+  el.innerHTML=h;
+}
+loadQuizzes();
+</script>
+</body>
+</html>
