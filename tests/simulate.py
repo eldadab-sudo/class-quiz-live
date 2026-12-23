@@ -17,7 +17,7 @@ def call(path, body=None):
 
 
 def main():
-    s, d = call("/api/quizzes"); assert s == 200 and len(d["quizzes"]) == 5, d
+    s, d = call("/api/quizzes"); assert s == 200 and len(d["quizzes"]) == 9, d
     assert all(q["count"] >= 15 for q in d["quizzes"])
     s, room = call("/api/rooms", {"quiz_id": "declaration"}); assert s == 200, room
     code, token = room["code"], room["host_token"]
